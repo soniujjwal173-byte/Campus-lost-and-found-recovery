@@ -1,311 +1,272 @@
+const categories = { electronics: "Electronics", documents: "Documents & ID", books: "Books", bags: "Bags & Accessories", clothing: "Clothing", others: "Keys & Others" };
+const icons = { electronics: "💻", documents: "🪪", books: "📚", bags: "🎒", clothing: "👕", others: "🔑" };
+const statuses = ["reported", "review", "matched", "returned"];
+const statusNames = ["Reported", "Under Review", "Matched", "Returned"];
+const stepNames = ["Reported", "Review", "Matched", "Returned"];
+const locations = ["Main Gate", "Library", "Cafeteria", "Block A", "Block B", "Block C", "Hostel", "Sports Ground", "Parking Area", "Other"];
+const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
- (function () {
-//   "use strict";
+const sampleItems = [
+  { id: "LF-1001", type: "lost",  name: "Blue Laptop Backpack",     category: "bags",        location: "Library",            date: "2026-10-02", status: "review",   description: "Navy blue backpack with a laptop inside and a small panda keychain." },
+  { id: "LF-1002", type: "found", name: "Student ID Card",          category: "documents",   location: "Main Gate",          date: "2026-10-03", status: "matched",  description: "College ID card of a second-year B.Tech student, found near the security desk." },
+  { id: "LF-1003", type: "lost",  name: "Wireless Earbuds",         category: "electronics", location: "Cafeteria",          date: "2026-10-04", status: "reported", description: "White earbuds in a black charging case with a scratch on the lid." },
+  { id: "LF-1004", type: "found", name: "Scientific Calculator",    category: "electronics", location: "Block B, Exam Hall", date: "2026-10-05", status: "returned", description: "Black scientific calculator left on a desk after the internal exam." },
+  { id: "LF-1005", type: "found", name: "Bunch of Keys",            category: "others",      location: "Parking Area",       date: "2026-10-06", status: "review",   description: "Three keys on a ring with a red tag, found near the two-wheeler parking." },
+  { id: "LF-1006", type: "lost",  name: "Data Structures Textbook", category: "books",       location: "Block C, Room 204",  date: "2026-10-07", status: "reported", description: "Green hardcover textbook with the owner's name written on the first page." },
+  { id: "LF-1007", type: "found", name: "Grey Hoodie",              category: "clothing",    location: "Sports Ground",      date: "2026-10-08", status: "returned", description: "Grey zip-up hoodie, size M, left on the bleachers after practice." },
+  { id: "LF-1008", type: "lost",  name: "Silver Wrist Watch",       category: "bags",        location: "Gym",                date: "2026-10-09", status: "reported", description: "Silver analog watch with a metal strap and a cracked corner on the dial." }
+];
 
+let items = [];
 
-//   const STORAGE_KEY = "campusLostFound.items.v1";
+const searchBox = document.getElementById("search");
+const filterCat = document.getElementById("filter-category");
+const filterType = document.getElementById("filter-type");
+const filterStatus = document.getElementById("filter-status");
+const reportForm = document.getElementById("report-form");
+const reportAlert = document.getElementById("report-alert");
+const updateForm = document.getElementById("update-form");
+const updateAlert = document.getElementById("update-alert");
 
-//   const CATEGORIES = {
-//     electronics: "Electronics",
-//     documents: "Documents & ID",
-//     books: "Books",
-//     bags: "Bags & Accessories",
-//     clothing: "Clothing",
-//     others: "Keys & Others"
-//   };
+function saveData() {
+  localStorage.setItem("lostFoundItems", JSON.stringify(items));
+}
 
-  
-//   const STATUS_KEYS = ["reported", "review", "matched", "returned"];
-//   const STATUS_LABELS = { reported: "Reported", review: "Under Review", matched: "Matched", returned: "Returned" };
-//   const STEP_LABELS = { reported: "Reported", review: "Review", matched: "Matched", returned: "Returned" };
+function loadData() {
+  const saved = localStorage.getItem("lostFoundItems");
+  if (saved !== null) {
+    items = JSON.parse(saved);
+  } else {
+    items = sampleItems;
+    saveData();
+  }
+}
 
-//   const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+function count(field, value) {
+  let n = 0;
+  for (let i = 0; i < items.length; i++) {
+    if (items[i][field] === value) {
+      n = n + 1;
+    }
+  }
+  return n;
+}
 
- 
-//   const SEED_ITEMS = [
-//     { id: "LF-1001", type: "lost",  name: "Blue Laptop Backpack",     category: "bags",        location: "Library",            date: "2026-10-02", status: "review",   description: "Navy blue backpack with a laptop inside and a small panda keychain." },
-//     { id: "LF-1002", type: "found", name: "Student ID Card",          category: "documents",   location: "Main Gate",          date: "2026-10-03", status: "matched",  description: "College ID card of a second-year B.Tech student, found near the security desk." },
-//     { id: "LF-1003", type: "lost",  name: "Wireless Earbuds",         category: "electronics", location: "Cafeteria",          date: "2026-10-04", status: "reported", description: "White earbuds in a black charging case with a scratch on the lid." },
-//     { id: "LF-1004", type: "found", name: "Scientific Calculator",    category: "electronics", location: "Block B, Exam Hall", date: "2026-10-05", status: "returned", description: "Black scientific calculator left on a desk after the internal exam." },
-//     { id: "LF-1005", type: "found", name: "Bunch of Keys",            category: "others",      location: "Parking Area",       date: "2026-10-06", status: "review",   description: "Three keys on a ring with a red tag, found near the two-wheeler parking." },
-//     { id: "LF-1006", type: "lost",  name: "Data Structures Textbook", category: "books",       location: "Block C, Room 204",  date: "2026-10-07", status: "reported", description: "Green hardcover textbook with the owner's name written on the first page." },
-//     { id: "LF-1007", type: "found", name: "Grey Hoodie",              category: "clothing",    location: "Sports Ground",      date: "2026-10-08", status: "returned", description: "Grey zip-up hoodie, size M, left on the bleachers after practice." },
-//     { id: "LF-1008", type: "lost",  name: "Silver Wrist Watch",       category: "bags",        location: "Gym",                date: "2026-10-09", status: "reported", description: "Silver analog watch with a metal strap and a cracked corner on the dial." }
-//   ];
+function safeText(text) {
+  return String(text).split("&").join("&amp;").split("<").join("&lt;").split(">").join("&gt;");
+}
 
+function formatDate(isoDate) {
+  const parts = isoDate.split("-");
+  return parts[2] + " " + months[parts[1] - 1] + " " + parts[0];
+}
+function makeNewId() {
+  let highest = 1000;
+  for (let i = 0; i < items.length; i++) {
+    const number = Number(items[i].id.substring(3));
+    if (number > highest) {
+      highest = number;
+    }
+  }
+  return "LF-" + (highest + 1);
+}
 
-//   const $ = function (id) { return document.getElementById(id); };
+function showMessage(box, type, text) {
+  box.className = "alert " + type;
+  box.textContent = text;
+  box.scrollIntoView();
+}
 
-//   const grid = $("item-grid");
-//   const searchInput = $("search");
-//   const reportForm = $("report-form");
-//   const reportAlert = $("report-alert");
-//   const updateForm = $("update-form");
-//   const updateAlert = $("update-alert");
+function hideMessage(box) {
+  box.className = "alert";
+}
 
-  
-//   let items = loadItems();
-//   if (!items) {
-//     items = SEED_ITEMS.map(function (item) { return Object.assign({}, item); });
-//     saveItems();
-//   }
+function makeStat(icon, number, label, color) {
+  return '<div class="stat ' + color + '"><span>' + icon + "</span><b>" + number + "</b><small>" + label + "</small></div>";
+}
 
-//   function loadItems() {
-//     try {
-//       const raw = localStorage.getItem(STORAGE_KEY);
-//       if (raw) {
-//         const data = JSON.parse(raw);
-//         if (Array.isArray(data)) return data;
-//       }
-//     } catch (error) {
-    
-//     }
-//     return null;
-//   }
+function makeBar(label, number, total, color) {
+  let percent = 0;
+  if (total > 0) {
+    percent = number * 100 / total;
+  }
+  return "<li><span>" + label + '</span><i><em class="' + color + '" style="width:' + percent + '%"></em></i><b>' + number + "</b></li>";
+}
 
-//   function saveItems() {
-//     try {
-//       localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
-//     } catch (error) {
-      
-//     }
-//   }
+function showDashboard() {
+  const total = items.length;
+  const returned = count("status", "returned");
 
+  document.getElementById("stats").innerHTML =
+    makeStat("📋", total, "Total Reports", "") +
+    makeStat("😟", count("type", "lost"), "Lost Items", "red") +
+    makeStat("😊", count("type", "found"), "Found Items", "green") +
+    makeStat("⏳", total - returned, "Pending Recovery", "orange") +
+    makeStat("✅", returned, "Returned", "teal");
 
-//   function esc(text) {
-//     return String(text).replace(/[&<>"']/g, function (ch) {
-//       return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch];
-//     });
-//   }
+  let categoryHtml = "";
+  for (let key in categories) {
+    categoryHtml = categoryHtml + makeBar(categories[key], count("category", key), total, "");
+  }
+  document.getElementById("category-bars").innerHTML = categoryHtml;
 
-//   function idNumber(id) {
-//     return parseInt(String(id).slice(3), 10) || 0;
-//   }
+  let statusHtml = "";
+  for (let i = 0; i < statuses.length; i++) {
+    let color = "";
+    if (statuses[i] === "returned") {
+      color = "green-bar";
+    }
+    statusHtml = statusHtml + makeBar(statusNames[i], count("status", statuses[i]), total, color);
+  }
+  document.getElementById("status-bars").innerHTML = statusHtml;
 
-//   function nextId() {
-//     const highest = Math.max.apply(null, [1000].concat(items.map(function (i) { return idNumber(i.id); })));
-//     return "LF-" + String(highest + 1).padStart(4, "0");
-//   }
+  let rate = 0;
+  if (total > 0) {
+    rate = Math.round(returned * 100 / total);
+  }
+  document.getElementById("recovery-rate").textContent = "Recovery rate: " + rate + "% (" + returned + " of " + total + " items returned)";
+}
 
-//   function todayISO() {
-//     const d = new Date();
-//     return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
-//   }
+function makeCard(item) {
+  const now = statuses.indexOf(item.status);
 
-//   function formatDate(iso) {
-//     const parts = String(iso).split("-");
-//     if (parts.length !== 3) return iso;
-//     return parts[2] + " " + MONTHS[Number(parts[1]) - 1] + " " + parts[0];
-//   }
+  let steps = "";
+  for (let i = 0; i < stepNames.length; i++) {
+    let css = "";
+    if (i <= now) {
+      css = "done";
+    }
+    steps = steps + '<li class="' + css + '">' + stepNames[i] + "</li>";
+  }
 
-//   function showAlert(box, type, title, message) {
-//     box.className = "alert show alert-" + type;
-//     box.replaceChildren();
-//     const strong = document.createElement("strong");
-//     strong.textContent = title;
-//     box.append(strong, " " + message);
-//     box.scrollIntoView({ behavior: "smooth", block: "center" });
-//   }
+  let typeName = "Found";
+  if (item.type === "lost") {
+    typeName = "Lost";
+  }
 
-//   function hideAlert(box) {
-//     box.className = "alert";
-//     box.replaceChildren();
-//   }
+  return '<article class="item ' + item.type + '">' +
+           '<div class="top"><span class="icon">' + icons[item.category] + '</span><span class="tag ' + item.type + '">' + typeName + "</span></div>" +
+           "<h3>" + safeText(item.name) + "</h3>" +
+           '<ul class="meta">' +
+             "<li><b>ID:</b> " + item.id + "</li>" +
+             "<li><b>Category:</b> " + categories[item.category] + "</li>" +
+             "<li><b>Location:</b> " + safeText(item.location) + "</li>" +
+             "<li><b>Date:</b> " + formatDate(item.date) + "</li>" +
+           "</ul>" +
+           '<p class="desc">' + safeText(item.description) + "</p>" +
+           '<span class="badge ' + item.status + '">' + statusNames[now] + "</span>" +
+           '<ol class="steps">' + steps + "</ol>" +
+         "</article>";
+}
 
+function showItems() {
+  const text = searchBox.value.trim().toLowerCase();
+  let html = "";
+  let shown = 0;
 
-//   function barRow(label, count, percent, green) {
-//     return '<li><span class="bar-label">' + esc(label) + '</span>' +
-//            '<span class="bar' + (green ? " bar-green" : "") + '"><span style="--w:' + percent + '%"></span></span>' +
-//            '<span class="bar-count">' + count + '</span></li>';
-//   }
+  for (let i = items.length - 1; i >= 0; i--) {
+    const item = items[i];
+    const words = (item.id + " " + item.name + " " + item.location + " " + item.description).toLowerCase();
 
-//   function renderDashboard() {
-//     const total = items.length;
-//     const lost = items.filter(function (i) { return i.type === "lost"; }).length;
-//     const found = total - lost;
-//     const returned = items.filter(function (i) { return i.status === "returned"; }).length;
+    const matchSearch = text === "" || words.indexOf(text) !== -1;
+    const matchCat = filterCat.value === "" || filterCat.value === item.category;
+    const matchType = filterType.value === "" || filterType.value === item.type;
+    const matchStatus = filterStatus.value === "" || filterStatus.value === item.status;
 
-//     $("stat-total").textContent = total;
-//     $("stat-lost").textContent = lost;
-//     $("stat-found").textContent = found;
-//     $("stat-pending").textContent = total - returned;
-//     $("stat-returned").textContent = returned;
+    if (matchSearch && matchCat && matchType && matchStatus) {
+      html = html + makeCard(item);
+      shown = shown + 1;
+    }
+  }
+  document.getElementById("item-grid").innerHTML = html;
+  document.getElementById("result-count").textContent = "Showing " + shown + " of " + items.length + " items";
+}
 
-  
-//     const categoryCounts = Object.keys(CATEGORIES).map(function (key) {
-//       return { label: CATEGORIES[key], count: items.filter(function (i) { return i.category === key; }).length };
-//     }).sort(function (a, b) { return b.count - a.count; });
-//     const biggest = Math.max.apply(null, [1].concat(categoryCounts.map(function (c) { return c.count; })));
-//     $("category-bars").innerHTML = categoryCounts.map(function (c) {
-//       return barRow(c.label, c.count, (c.count / biggest) * 100, false);
-//     }).join("");
+function showAll() {
+  showDashboard();
+  showItems();
+}
 
-  
-//     $("status-bars").innerHTML = STATUS_KEYS.map(function (key) {
-//       const count = items.filter(function (i) { return i.status === key; }).length;
-//       return barRow(STATUS_LABELS[key], count, total ? (count / total) * 100 : 0, key === "returned");
-//     }).join("");
+function submitReport(event) {
+  event.preventDefault();
+  const f = reportForm.elements;
 
-//     const rate = total ? Math.round((returned / total) * 100) : 0;
-//     $("recovery-rate").innerHTML = "Recovery rate: <strong>" + rate + "%</strong> (" + returned + " of " + total + " items returned)";
-//   }
+  const newItem = {
+    id: makeNewId(),
+    type: f.report_type.value,
+    name: f.item_name.value.trim(),
+    category: f.category.value,
+    location: f.location.value,
+    date: f.date.value,
+    description: f.description.value.trim(),
+    status: "reported",
+    reporter: { name: f.full_name.value.trim(), collegeId: f.college_id.value.trim(), email: f.email.value.trim(), phone: f.phone.value.trim() }
+  };
 
+  items.push(newItem);
+  saveData();
+  showAll();
+  reportForm.reset();
+  showMessage(reportAlert, "success", "Report submitted successfully! Your reference ID is " + newItem.id + ". Keep it to follow the progress.");
+}
 
-//   function cardHTML(item) {
-//     const current = STATUS_KEYS.indexOf(item.status);
-//     const steps = STATUS_KEYS.map(function (key, index) {
-//       const classes = [];
-//       if (index <= current) classes.push("done");
-//       if (index === current) classes.push("current");
-//       return "<li" + (classes.length ? ' class="' + classes.join(" ") + '"' : "") + ">" + STEP_LABELS[key] + "</li>";
-//     }).join("");
+function submitUpdate(event) {
+  event.preventDefault();
+  const f = updateForm.elements;
+  const id = f.item_id.value.trim().toUpperCase();
+  const newStatus = f.new_status.value;
 
-//     const categoryLabel = CATEGORIES[item.category] || "Other";
-//     const searchText = [item.id, item.name, item.location, categoryLabel, item.description].join(" ").toLowerCase();
+  let item = null;
+  for (let i = 0; i < items.length; i++) {
+    if (items[i].id === id) {
+      item = items[i];
+    }
+  }
+  if (item === null) {
+    showMessage(updateAlert, "error", "No record found with Item ID " + id + ". Check the ID shown on the item card.");
+    return;
+  }
 
-//     return '' +
-//       '<article class="item" data-type="' + esc(item.type) + '" data-cat="' + esc(item.category) + '" data-status="' + esc(item.status) + '" data-search="' + esc(searchText) + '">' +
-//         '<div class="item-top"><span class="item-id">' + esc(item.id) + '</span>' +
-//           '<span class="tag tag-' + esc(item.type) + '">' + (item.type === "lost" ? "Lost" : "Found") + '</span></div>' +
-//         '<h3>' + esc(item.name) + '</h3>' +
-//         '<ul class="meta">' +
-//           '<li><b>Category:</b> ' + esc(categoryLabel) + '</li>' +
-//           '<li><b>Location:</b> ' + esc(item.location) + '</li>' +
-//           '<li><b>Date:</b> ' + esc(formatDate(item.date)) + '</li>' +
-//         '</ul>' +
-//         '<p class="desc">' + esc(item.description) + '</p>' +
-//         '<span class="badge badge-' + esc(item.status) + '">' + esc(STATUS_LABELS[item.status] || item.status) + '</span>' +
-//         '<ol class="steps" aria-label="Recovery progress">' + steps + '</ol>' +
-//       '</article>';
-//   }
+  const oldIndex = statuses.indexOf(item.status);
+  const newIndex = statuses.indexOf(newStatus);
+  if (newIndex <= oldIndex) {
+    showMessage(updateAlert, "error", "Item " + id + " is already at " + statusNames[oldIndex] + ". Choose a later status.");
+    return;
+  }
 
-//   function renderItems() {
-//     // newest report first
-//     const sorted = items.slice().sort(function (a, b) { return idNumber(b.id) - idNumber(a.id); });
-//     grid.innerHTML = sorted.map(cardHTML).join("");
-//   }
+  item.status = newStatus;
+  if (item.history === undefined) {
+    item.history = [];
+  }
+  item.history.push({ status: newStatus, by: f.updated_by.value.trim(), email: f.update_email.value.trim(), remarks: f.remarks.value.trim() });
 
- 
-//   function applySearch() {
-//     const query = searchInput.value.trim().toLowerCase();
-//     grid.querySelectorAll(".item").forEach(function (card) {
-//       const matches = query === "" || card.dataset.search.indexOf(query) !== -1;
-//       card.classList.toggle("is-hidden", !matches);
-//     });
-//   }
-
-//   searchInput.addEventListener("input", applySearch);
-
-//   function render() {
-//     renderDashboard();
-//     renderItems();
-//     applySearch();
-//   }
-
-
-//   $("date").max = todayISO(); 
-
-//   reportForm.addEventListener("submit", function (event) {
-//     event.preventDefault();
-//     const form = new FormData(reportForm);
-
-//     const data = {
-//       type: form.get("report_type"),
-//       name: String(form.get("item_name")).trim(),
-//       category: form.get("category"),
-//       description: String(form.get("description")).trim(),
-//       date: form.get("date"),
-//       location: form.get("location"),
-//       fullName: String(form.get("full_name")).trim(),
-//       collegeId: String(form.get("college_id")).trim(),
-//       email: String(form.get("email")).trim(),
-//       phone: String(form.get("phone")).trim()
-//     };
-
-//     let problem = "";
-//     if (data.name.length < 3) problem = "Please enter a valid item name (at least 3 characters).";
-//     else if (data.description.length < 20) problem = "Please describe the item in at least 20 characters.";
-//     else if (data.date > todayISO()) problem = "The date cannot be in the future.";
-//     else if (data.fullName.length < 3) problem = "Please enter your full name (at least 3 letters).";
-
-//     if (problem) {
-//       showAlert(reportAlert, "error", "Report not submitted.", problem);
-//       return;
-//     }
-
-//     const record = {
-//       id: nextId(),
-//       type: data.type,
-//       name: data.name,
-//       category: data.category,
-//       location: data.location,
-//       date: data.date,
-//       description: data.description,
-//       status: "reported",
-//       reporter: { name: data.fullName, collegeId: data.collegeId, email: data.email, phone: data.phone },
-//       history: [{ status: "reported", by: data.fullName, remarks: "Report submitted", at: new Date().toISOString() }]
-//     };
-
-//     items.push(record);
-//     saveItems();
-//     render();
-//     reportForm.reset();
-//     showAlert(reportAlert, "success", "Report submitted successfully!",
-//       "Your reference ID is " + record.id + ". Keep it to follow the progress of this item.");
-//   });
-
-  
-//   updateForm.addEventListener("submit", function (event) {
-//     event.preventDefault();
-//     const form = new FormData(updateForm);
-
-//     const id = String(form.get("item_id")).trim().toUpperCase();
-//     const newStatus = String(form.get("new_status"));
-//     const updatedBy = String(form.get("updated_by")).trim();
-//     const email = String(form.get("update_email")).trim();
-//     const remarks = String(form.get("remarks")).trim();
-
-//     function fail(message) {
-//       showAlert(updateAlert, "error", "Status not updated.", message);
-//     }
-
-//     if (updatedBy.length < 3) return fail("Please enter the name of the staff member (at least 3 letters).");
-//     if (remarks.length < 10) return fail("Please add remarks of at least 10 characters.");
-
-//     const item = items.find(function (i) { return i.id === id; });
-//     if (!item) return fail("No record found with Item ID " + id + ". Check the ID shown on the item card.");
-
-//     const currentIndex = STATUS_KEYS.indexOf(item.status);
-//     const newIndex = STATUS_KEYS.indexOf(newStatus);
-
-//     if (newIndex === currentIndex) {
-//       return fail("Item " + id + " is already marked as “" + STATUS_LABELS[item.status] + "”.");
-//     }
-//     if (newIndex < currentIndex) {
-//       return fail("Item " + id + " is already at “" + STATUS_LABELS[item.status] + "”. A status cannot be moved back to “" + STATUS_LABELS[newStatus] + "”.");
-//     }
-
-//     const oldLabel = STATUS_LABELS[item.status];
-//     item.status = newStatus;
-//     item.history = item.history || [];
-//     item.history.push({ status: newStatus, by: updatedBy, email: email, remarks: remarks, at: new Date().toISOString() });
-
-//     saveItems();
-//     render();
-//     updateForm.reset();
-//     showAlert(updateAlert, "success", "Status updated successfully!",
-//       "Item " + id + " moved from “" + oldLabel + "” to “" + STATUS_LABELS[newStatus] + "”.");
-//   });
+  saveData();
+  showAll();
+  updateForm.reset();
+  showMessage(updateAlert, "success", "Status updated successfully! Item " + id + " moved from " + statusNames[oldIndex] + " to " + statusNames[newIndex] + ".");
+}
 
 
-//   reportForm.addEventListener("input", function () { hideAlert(reportAlert); });
-//   updateForm.addEventListener("input", function () { hideAlert(updateAlert); });
+for (let key in categories) {
+  const option = '<option value="' + key + '">' + categories[key] + "</option>";
+  filterCat.innerHTML += option;
+  reportForm.elements.category.innerHTML += option;
+}
+for (let i = 0; i < locations.length; i++) {
+  reportForm.elements.location.innerHTML += "<option>" + locations[i] + "</option>";
+}
 
-//   render();
-// })();
+searchBox.addEventListener("input", showItems);
+filterCat.addEventListener("change", showItems);
+filterType.addEventListener("change", showItems);
+filterStatus.addEventListener("change", showItems);
+reportForm.addEventListener("submit", submitReport);
+updateForm.addEventListener("submit", submitUpdate);
+reportForm.addEventListener("input", function () { hideMessage(reportAlert); });
+updateForm.addEventListener("input", function () { hideMessage(updateAlert); });
 
 
+reportForm.elements.date.max = new Date().toLocaleDateString("en-CA");
 
-
-
-
+loadData();
+showAll();
